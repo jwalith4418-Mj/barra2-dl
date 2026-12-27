@@ -1651,3 +1651,12 @@ def test_merge_suffix_columns_custom_suffixes() -> None:
 
 # endregion
 # endregion
+
+
+def test_write_csv_with_only_mean_variables(tmp_path: Path) -> None:
+    """Use mean timestamps for the filename when the instantaneous axis is empty."""
+    pr = _frame(['2020-01-01T23:30:00Z', '2020-01-02T00:30:00Z'], **{'pr[unit="kg m-2 s-1"]': [0.1, 0.2]})
+    ds = to_dataset(pr, domain='AUS-11', freq='1hr', requested=SITE)
+    (path,) = write_csv(ds, tmp_path, 'site')
+    assert path.name.endswith('_20200101_20200102.csv')
+    assert '2020-01-02T00:30:00Z' in path.read_text()

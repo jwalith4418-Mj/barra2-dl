@@ -382,6 +382,8 @@ def write_csv(ds: xr.Dataset, folder: str | Path, prefix: str, *, header: bool =
     """
     frames = dataset_to_frames(ds)
     time = pd.DatetimeIndex(ds['time'].to_numpy())
+    if time.empty and 'time_mean' in ds.coords:
+        time = pd.DatetimeIndex(ds['time_mean'].to_numpy())
     dates = f'{time.min().strftime("%Y%m%d")}_{time.max().strftime("%Y%m%d")}'
     paths = []
     for name, frame in frames.items():
