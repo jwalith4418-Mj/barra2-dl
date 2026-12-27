@@ -381,9 +381,8 @@ def write_csv(ds: xr.Dataset, folder: str | Path, prefix: str, *, header: bool =
         ValueError: If the Dataset is an area, which is a grid and doesn't fit csv.
     """
     frames = dataset_to_frames(ds)
-    time = pd.DatetimeIndex(ds['time'].to_numpy())
-    if time.empty and 'time_mean' in ds.coords:
-        time = pd.DatetimeIndex(ds['time_mean'].to_numpy())
+    axes = [ds[name].to_numpy() for name in ('time', 'time_mean') if name in ds.coords]
+    time = pd.DatetimeIndex(np.concatenate(axes))
     dates = f'{time.min().strftime("%Y%m%d")}_{time.max().strftime("%Y%m%d")}'
     paths = []
     for name, frame in frames.items():
